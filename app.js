@@ -1,6 +1,7 @@
 const express=require('express');
 const path=require('path');
 const mongoose = require('mongoose');
+require('dotenv').config(); // Add this line
 const seedDB=require('./seed')
 const ejsMate=require('ejs-mate')
 const productRoutes=require('./routes/product')
@@ -24,8 +25,8 @@ app.use(express.static(path.join(__dirname,'public')))
 app.use(methodOverride('_method'))
 
 app.engine('ejs',ejsMate)
-
-mongoose.connect('mongodb://127.0.0.1:27017/shopping-app')
+const dbUrl = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/shopping-app';
+mongoose.connect(dbUrl)
 .then(()=>{console.log("DB connected successfully");
 })
 .catch((err)=>{
@@ -37,7 +38,7 @@ mongoose.connect('mongodb://127.0.0.1:27017/shopping-app')
 //seedDB()
 
 let configSession={
-  secret: 'keyboard cat',
+  secret:process.env.SESSION_SECRET || 'keyboard cat',
   resave: false,
   saveUninitialized: true,
   cookie:{
@@ -66,7 +67,8 @@ app.use(reviewRoutes) //har incoming request pr chlna chahiye
 app.use(authRoutes) //har incoming request pr chlna chahiye
 app.use(cartRoutes) //har incoming request pr chlna chahiye
 app.use(productApi);
-app.listen(8080,()=>{
+const PORT = process.env.PORT || 8080;
+app.listen(PORT,()=>{
     console.log("Server connected successfully");
     
 })
